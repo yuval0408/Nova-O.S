@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NovaOS Desktop</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary-container": "#ff914e",
+                      "on-primary-fixed-variant": "#5a4300",
+                      "primary-fixed-dim": "#f2bf3c",
+                      "surface-container-highest": "#e4e3db",
+                      "outline": "#807662",
+                      "primary": "#775a00",
+                      "on-secondary-fixed-variant": "#763300",
+                      "on-primary-fixed": "#251a00",
+                      "on-primary": "#ffffff",
+                      "error": "#ba1a1a",
+                      "on-error": "#ffffff",
+                      "background": "#fbf9f1",
+                      "on-surface": "#1b1c17",
+                      "primary-fixed": "#ffdf9a",
+                      "secondary": "#9b4500",
+                      "on-secondary": "#ffffff",
+                      "outline-variant": "#d2c5ae",
+                      "on-tertiary": "#ffffff",
+                      "surface-variant": "#e4e3db",
+                      "surface-tint": "#775a00",
+                      "surface-bright": "#fbf9f1",
+                      "on-tertiary-fixed-variant": "#4c4733",
+                      "surface-container": "#f0eee6",
+                      "tertiary-fixed": "#ebe2c8",
+                      "primary-container": "#ffcb47",
+                      "surface-dim": "#dcdad2",
+                      "surface-container-high": "#eae8e0",
+                      "inverse-primary": "#f2bf3c",
+                      "on-error-container": "#93000a",
+                      "surface": "#fbf9f1",
+                      "on-background": "#1b1c17",
+                      "on-secondary-fixed": "#331200",
+                      "tertiary": "#645e49",
+                      "tertiary-container": "#dad2b8",
+                      "secondary-fixed-dim": "#ffb68e",
+                      "on-tertiary-fixed": "#1f1c0b",
+                      "secondary-fixed": "#ffdbc9",
+                      "surface-container-low": "#f5f4ec",
+                      "surface-container-lowest": "#ffffff",
+                      "inverse-on-surface": "#f3f1e9",
+                      "on-tertiary-container": "#605a45",
+                      "on-surface-variant": "#4e4634",
+                      "error-container": "#ffdad6",
+                      "on-secondary-container": "#6e2f00",
+                      "inverse-surface": "#30312c",
+                      "tertiary-fixed-dim": "#cec6ad",
+                      "on-primary-container": "#725600"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "margin-mobile": "20px",
+                      "margin-desktop": "40px",
+                      "base": "8px",
+                      "md": "24px",
+                      "lg": "48px",
+                      "xl": "80px",
+                      "xs": "4px",
+                      "gutter": "24px",
+                      "sm": "12px"
+              },
+              "fontFamily": {
+                      "headline-xl": [
+                              "Quicksand"
+                      ],
+                      "label-sm": [
+                              "Quicksand"
+                      ],
+                      "body-lg": [
+                              "Quicksand"
+                      ],
+                      "label-md": [
+                              "Quicksand"
+                      ],
+                      "headline-lg": [
+                              "Quicksand"
+                      ],
+                      "headline-md": [
+                              "Quicksand"
+                      ],
+                      "body-md": [
+                              "Quicksand"
+                      ],
+                      "headline-lg-mobile": [
+                              "Quicksand"
+                      ]
+              },
+              "fontSize": {
+                      "headline-xl": [
+                              "48px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "letterSpacing": "0.03em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.25",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.3",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "28px",
+                              {
+                                      "lineHeight": "1.25",
+                                      "fontWeight": "700"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+        .ambient-shadow {
+            box-shadow: 0 16px 32px -4px rgba(255, 145, 78, 0.1), 0 8px 16px -4px rgba(119, 90, 0, 0.1);
+        }
+        .squishy-btn {
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.1);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .squishy-btn:active {
+            box-shadow: inset 0 0 0 rgba(0,0,0,0);
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen relative overflow-hidden font-body-md" data-alt="A bright, cheerful, abstract 3D wallpaper. The scene features soft, rounded, organic shapes in warm yellow, creamy off-white, and pale beige tones. The lighting is soft and diffused, creating gentle ambient shadows that give a tactile, squishy feel to the shapes. The overall aesthetic is playful, minimal, and welcoming, perfectly suited for a modern, joyful digital workspace." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD_A_i2HsjwtHRQ1fI6H7mYWc6EpkxURq0N0U0Pxlb0j6RPBgVVRqLyKjTdFZPZHnKDrWQGX8IrqjJMvGYTXj1dBrpRTh2maMx6fIIaDz9_NUVFc9LAqUz7bC2IJkUBZNkhZK2VCw5ynCteCUQawsW5ir1FndKpDy22Xaofahv7MtYrib_jeoKKxHB6i-fkLPAwOw4iY-8O5R1DWa8ehX4GwV2o_rCX5S8TAhbCbjG3bi6W4Sk29Dmbjqb2z4YE2-UfT-nHA10drmS9'); background-size: cover; background-position: center;">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full backdrop-blur-md bg-surface-container-low/80 z-40 shadow-sm flex justify-between items-center px-margin-desktop h-16 transition-all duration-300">
+<div class="font-headline-md text-headline-md font-bold text-primary">
+            NovaOS
+        </div>
+<div class="flex items-center gap-md">
+<button class="text-on-surface-variant hover:bg-primary/10 rounded-lg p-2 transition-all duration-300 active:scale-95">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-on-surface-variant hover:bg-primary/10 rounded-lg p-2 transition-all duration-300 active:scale-95">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:bg-primary/10 rounded-lg p-2 transition-all duration-300 active:scale-95">
+<span class="material-symbols-outlined">battery_full</span>
+</button>
+</div>
+</header>
+<!-- Main Desktop Area -->
+<main class="pt-24 px-margin-desktop pb-32 w-full h-screen relative">
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-gutter content-start max-w-5xl mx-auto h-full">
+<!-- Desktop Icon: Terminal -->
+<button class="flex flex-col items-center justify-center gap-sm p-md rounded-xl hover:bg-surface-container-low/50 transition-all duration-200 hover:scale-105 active:scale-95 group">
+<div class="w-16 h-16 bg-surface-container-highest rounded-2xl flex items-center justify-center ambient-shadow group-hover:bg-primary-container transition-colors duration-300">
+<span class="material-symbols-outlined text-headline-lg text-primary">terminal</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface bg-surface/50 px-2 py-1 rounded-full backdrop-blur-sm">Terminal</span>
+</button>
+<!-- Desktop Icon: Notes -->
+<button class="flex flex-col items-center justify-center gap-sm p-md rounded-xl hover:bg-surface-container-low/50 transition-all duration-200 hover:scale-105 active:scale-95 group">
+<div class="w-16 h-16 bg-surface-container-highest rounded-2xl flex items-center justify-center ambient-shadow group-hover:bg-primary-container transition-colors duration-300">
+<span class="material-symbols-outlined text-headline-lg text-primary">description</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface bg-surface/50 px-2 py-1 rounded-full backdrop-blur-sm">Notes</span>
+</button>
+<!-- Desktop Icon: Music -->
+<button class="flex flex-col items-center justify-center gap-sm p-md rounded-xl hover:bg-surface-container-low/50 transition-all duration-200 hover:scale-105 active:scale-95 group">
+<div class="w-16 h-16 bg-surface-container-highest rounded-2xl flex items-center justify-center ambient-shadow group-hover:bg-primary-container transition-colors duration-300">
+<span class="material-symbols-outlined text-headline-lg text-primary">music_note</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface bg-surface/50 px-2 py-1 rounded-full backdrop-blur-sm">Music</span>
+</button>
+<!-- Desktop Icon: About -->
+<button class="flex flex-col items-center justify-center gap-sm p-md rounded-xl hover:bg-surface-container-low/50 transition-all duration-200 hover:scale-105 active:scale-95 group">
+<div class="w-16 h-16 bg-surface-container-highest rounded-2xl flex items-center justify-center ambient-shadow group-hover:bg-primary-container transition-colors duration-300">
+<span class="material-symbols-outlined text-headline-lg text-primary">info</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface bg-surface/50 px-2 py-1 rounded-full backdrop-blur-sm">About</span>
+</button>
+<!-- Desktop Icon: Surprise -->
+<button class="flex flex-col items-center justify-center gap-sm p-md rounded-xl hover:bg-surface-container-low/50 transition-all duration-200 hover:scale-105 active:scale-95 group">
+<div class="w-16 h-16 bg-secondary-container rounded-2xl flex items-center justify-center ambient-shadow group-hover:bg-secondary transition-colors duration-300">
+<span class="material-symbols-outlined text-headline-lg text-on-secondary-container group-hover:text-on-secondary">redeem</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface bg-surface/50 px-2 py-1 rounded-full backdrop-blur-sm">Surprise</span>
+</button>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-base left-1/2 -translate-x-1/2 z-50 flex items-center gap-gutter bg-surface-container-highest/90 rounded-full px-md py-sm backdrop-blur-lg shadow-[0_20px_50px_rgba(155,69,0,0.15)]">
+<button class="flex flex-col items-center justify-center p-2 rounded-full text-on-surface-variant hover:scale-110 hover:bg-secondary-container/20 transition-transform duration-200 active:scale-90 w-16 h-16 group">
+<span class="material-symbols-outlined mb-1 group-hover:text-primary transition-colors">terminal</span>
+<span class="font-label-sm text-label-sm hidden md:block">Terminal</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2 rounded-full text-on-surface-variant hover:scale-110 hover:bg-secondary-container/20 transition-transform duration-200 active:scale-90 w-16 h-16 group">
+<span class="material-symbols-outlined mb-1 group-hover:text-primary transition-colors">description</span>
+<span class="font-label-sm text-label-sm hidden md:block">Notes</span>
+</button>
+<!-- Divider -->
+<div class="w-px h-8 bg-outline-variant/50 mx-2"></div>
+<button class="flex flex-col items-center justify-center p-2 rounded-full text-on-surface-variant hover:scale-110 hover:bg-secondary-container/20 transition-transform duration-200 active:scale-90 w-16 h-16 group">
+<span class="material-symbols-outlined mb-1 group-hover:text-primary transition-colors">music_note</span>
+<span class="font-label-sm text-label-sm hidden md:block">Music</span>
+</button>
+<button class="flex flex-col items-center justify-center p-2 rounded-full text-on-surface-variant hover:scale-110 hover:bg-secondary-container/20 transition-transform duration-200 active:scale-90 w-16 h-16 group">
+<span class="material-symbols-outlined mb-1 group-hover:text-primary transition-colors">info</span>
+<span class="font-label-sm text-label-sm hidden md:block">About</span>
+</button>
+<!-- Clock Area in Dock -->
+<div class="w-px h-8 bg-outline-variant/50 mx-2"></div>
+<div class="flex flex-col items-center justify-center px-4 font-label-md text-label-md text-on-surface-variant">
+<span>10:42 AM</span>
+<span class="text-xs opacity-70">Oct 24</span>
+</div>
+</nav>
+</body></html>

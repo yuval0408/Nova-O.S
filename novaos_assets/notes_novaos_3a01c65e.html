@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NovaOS Notes</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-container": "#ff914e",
+                        "on-primary-fixed-variant": "#5a4300",
+                        "primary-fixed-dim": "#f2bf3c",
+                        "surface-container-highest": "#e4e3db",
+                        "outline": "#807662",
+                        "primary": "#775a00",
+                        "on-secondary-fixed-variant": "#763300",
+                        "on-primary-fixed": "#251a00",
+                        "on-primary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "on-error": "#ffffff",
+                        "background": "#fbf9f1",
+                        "on-surface": "#1b1c17",
+                        "primary-fixed": "#ffdf9a",
+                        "secondary": "#9b4500",
+                        "on-secondary": "#ffffff",
+                        "outline-variant": "#d2c5ae",
+                        "on-tertiary": "#ffffff",
+                        "surface-variant": "#e4e3db",
+                        "surface-tint": "#775a00",
+                        "surface-bright": "#fbf9f1",
+                        "on-tertiary-fixed-variant": "#4c4733",
+                        "surface-container": "#f0eee6",
+                        "tertiary-fixed": "#ebe2c8",
+                        "primary-container": "#ffcb47",
+                        "surface-dim": "#dcdad2",
+                        "surface-container-high": "#eae8e0",
+                        "inverse-primary": "#f2bf3c",
+                        "on-error-container": "#93000a",
+                        "surface": "#fbf9f1",
+                        "on-background": "#1b1c17",
+                        "on-secondary-fixed": "#331200",
+                        "tertiary": "#645e49",
+                        "tertiary-container": "#dad2b8",
+                        "secondary-fixed-dim": "#ffb68e",
+                        "on-tertiary-fixed": "#1f1c0b",
+                        "secondary-fixed": "#ffdbc9",
+                        "surface-container-low": "#f5f4ec",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-on-surface": "#f3f1e9",
+                        "on-tertiary-container": "#605a45",
+                        "on-surface-variant": "#4e4634",
+                        "error-container": "#ffdad6",
+                        "on-secondary-container": "#6e2f00",
+                        "inverse-surface": "#30312c",
+                        "tertiary-fixed-dim": "#cec6ad",
+                        "on-primary-container": "#725600"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "20px",
+                        "margin-desktop": "40px",
+                        "base": "8px",
+                        "md": "24px",
+                        "lg": "48px",
+                        "xl": "80px",
+                        "xs": "4px",
+                        "gutter": "24px",
+                        "sm": "12px"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["Quicksand"],
+                        "label-sm": ["Quicksand"],
+                        "body-lg": ["Quicksand"],
+                        "label-md": ["Quicksand"],
+                        "headline-lg": ["Quicksand"],
+                        "headline-md": ["Quicksand"],
+                        "body-md": ["Quicksand"],
+                        "headline-lg-mobile": ["Quicksand"]
+                    },
+                    "fontSize": {
+                        "headline-xl": ["48px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "1.4", "letterSpacing": "0.03em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "500" }],
+                        "label-md": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.25", "fontWeight": "700" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "500" }],
+                        "headline-lg-mobile": ["28px", { "lineHeight": "1.25", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #fbf9f1; /* surface-bright */
+            background-image: radial-gradient(#e4e3db 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .window-shadow {
+            box-shadow: 0 24px 48px -12px rgba(119, 90, 0, 0.1), 0 0 0 1px rgba(228, 227, 219, 0.5);
+        }
+        .squishy-btn {
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.1);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .squishy-btn:active {
+            box-shadow: none;
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-on-surface font-body-md overflow-hidden flex flex-col md:p-margin-desktop p-margin-mobile">
+<!-- TopAppBar (Hidden on Mobile) -->
+<header class="hidden md:flex justify-between items-center w-full px-margin-desktop h-16 bg-surface-container-low/80 backdrop-blur-md shadow-sm fixed top-0 left-0 z-50">
+<div class="font-headline-md text-headline-md font-bold text-primary">NovaOS</div>
+<nav class="flex gap-md">
+<a class="text-on-surface-variant font-medium hover:bg-primary/10 rounded-lg px-sm py-xs transition-all duration-300" href="#">Terminal</a>
+<a class="text-primary font-bold border-b-2 border-primary hover:bg-primary/10 rounded-lg px-sm py-xs transition-all duration-300" href="#">Notes</a>
+<a class="text-on-surface-variant font-medium hover:bg-primary/10 rounded-lg px-sm py-xs transition-all duration-300" href="#">Music</a>
+<a class="text-on-surface-variant font-medium hover:bg-primary/10 rounded-lg px-sm py-xs transition-all duration-300" href="#">About</a>
+</nav>
+<div class="flex gap-sm">
+<button class="p-xs hover:bg-primary/10 rounded-full transition-all duration-300 text-primary">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="p-xs hover:bg-primary/10 rounded-full transition-all duration-300 text-primary">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-xs hover:bg-primary/10 rounded-full transition-all duration-300 text-primary">
+<span class="material-symbols-outlined">battery_full</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas Area -->
+<main class="flex-grow flex items-center justify-center pt-20 md:pt-24 pb-24 md:pb-0 relative w-full h-full">
+<!-- App Window Container -->
+<div class="bg-surface-container-lowest w-full max-w-[1200px] h-[870px] rounded-xl window-shadow flex flex-col overflow-hidden backdrop-blur-sm transition-all duration-300 hover:scale-[1.005]">
+<!-- Window Header (Mac-like controls) -->
+<div class="h-12 bg-surface-container-low flex items-center px-md border-b border-surface-container justify-between shrink-0 cursor-move">
+<div class="flex gap-2">
+<div class="w-3 h-3 rounded-full bg-error/80"></div>
+<div class="w-3 h-3 rounded-full bg-primary-container"></div>
+<div class="w-3 h-3 rounded-full bg-tertiary/60"></div>
+</div>
+<div class="font-label-md text-label-md text-on-surface-variant flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">description</span>
+                    Notes
+                </div>
+<div class="w-12"></div> <!-- Spacer for balance -->
+</div>
+<!-- App Content Area -->
+<div class="flex flex-1 overflow-hidden relative">
+<!-- Sidebar (Notes List) -->
+<aside class="w-full md:w-80 bg-surface-container border-r border-surface-container-high flex flex-col shrink-0">
+<!-- Sidebar Header / Search -->
+<div class="p-md shrink-0">
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant z-10">search</span>
+<input class="w-full bg-surface-container-low text-on-surface border-none rounded-lg pl-[40px] pr-sm py-sm shadow-inner focus:ring-2 focus:ring-primary/50 transition-all font-body-md" placeholder="Search notes..." type="text"/>
+</div>
+</div>
+<!-- Note List -->
+<div class="flex-1 overflow-y-auto px-sm pb-md space-y-sm">
+<!-- Active Note Card -->
+<div class="bg-surface-container-lowest p-md rounded-lg shadow-sm border border-primary/20 cursor-pointer transition-all hover:scale-[1.02] relative overflow-hidden group">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-xs truncate">Ideas for the playground</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-sm">Brainstorming new interactive elements for the OS. Need to make it squishier.</p>
+<div class="flex gap-xs">
+<span class="px-sm py-[2px] rounded-full bg-primary-container/20 text-on-primary-container font-label-sm text-label-sm">Design</span>
+<span class="px-sm py-[2px] rounded-full bg-secondary-container/20 text-on-secondary-container font-label-sm text-label-sm">Urgent</span>
+</div>
+</div>
+<!-- Inactive Note Card -->
+<div class="p-md rounded-lg border border-transparent hover:bg-surface-container-highest cursor-pointer transition-all hover:scale-[1.02]">
+<h3 class="font-headline-md text-[18px] text-on-surface mb-xs truncate">Secret recipes</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-sm">The perfect chocolate chip cookie involves browned butter and resting the dough.</p>
+<div class="flex gap-xs">
+<span class="px-sm py-[2px] rounded-full bg-tertiary-container/30 text-on-tertiary-container font-label-sm text-label-sm">Food</span>
+</div>
+</div>
+<!-- Inactive Note Card -->
+<div class="p-md rounded-lg border border-transparent hover:bg-surface-container-highest cursor-pointer transition-all hover:scale-[1.02]">
+<h3 class="font-headline-md text-[18px] text-on-surface mb-xs truncate">Meeting Notes: Typography</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2">Discussed moving entirely to Quicksand for that soft, welcoming feel.</p>
+</div>
+</div>
+<!-- FAB in sidebar for new note -->
+<div class="p-md shrink-0 border-t border-surface-container-high">
+<button class="squishy-btn w-full bg-primary-container text-on-primary-container rounded-xl py-sm flex items-center justify-center gap-sm font-label-md text-label-md">
+<span class="material-symbols-outlined">edit</span>
+                            New Note
+                        </button>
+</div>
+</aside>
+<!-- Main Editor Area -->
+<section class="flex-1 bg-surface-container-lowest flex flex-col hidden md:flex">
+<!-- Editor Header / Toolbar -->
+<div class="h-16 border-b border-surface-container flex items-center justify-between px-lg shrink-0">
+<div class="flex gap-sm items-center">
+<button class="p-xs rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors"><span class="material-symbols-outlined">format_bold</span></button>
+<button class="p-xs rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors"><span class="material-symbols-outlined">format_italic</span></button>
+<button class="p-xs rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors"><span class="material-symbols-outlined">format_underlined</span></button>
+<div class="w-px h-6 bg-surface-container-high mx-xs"></div>
+<button class="p-xs rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors"><span class="material-symbols-outlined">format_list_bulleted</span></button>
+<button class="p-xs rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors"><span class="material-symbols-outlined">image</span></button>
+</div>
+<div class="flex gap-sm">
+<button class="px-sm py-xs rounded-lg hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-colors flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">share</span> Share
+                             </button>
+</div>
+</div>
+<!-- Editor Content Canvas -->
+<div class="flex-1 overflow-y-auto p-lg lg:p-xl flex flex-col">
+<div class="max-w-[700px] w-full mx-auto flex flex-col gap-md">
+<!-- Tags -->
+<div class="flex gap-xs mb-sm">
+<span class="px-sm py-xs rounded-full bg-primary-container/20 text-on-primary-container font-label-md text-label-md">Design</span>
+<span class="px-sm py-xs rounded-full bg-secondary-container/20 text-on-secondary-container font-label-md text-label-md border border-secondary-container/30">Urgent</span>
+<button class="px-sm py-xs rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md hover:bg-surface-variant transition-colors flex items-center">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+<!-- Title Input -->
+<input class="font-headline-xl text-headline-xl text-on-surface bg-transparent border-none focus:ring-0 p-0 placeholder-surface-dim outline-none" type="text" value="Ideas for the playground"/>
+<div class="text-on-surface-variant font-label-sm text-label-sm mb-lg">Last edited Today at 10:42 AM</div>
+<!-- Body Text -->
+<div class="font-body-lg text-body-lg text-on-surface space-y-md outline-none" contenteditable="true">
+<p>We need to make sure the interface feels less like a tool and more like a physical object. Every interaction should evoke a sense of play.</p>
+<ul class="list-none space-y-sm pl-md border-l-2 border-primary-container/50">
+<li class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary-fixed-dim mt-1 text-[20px]">check_circle</span>
+<span>Use physics-based transitions instead of abrupt state changes.</span>
+</li>
+<li class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-surface-dim mt-1 text-[20px]">radio_button_unchecked</span>
+<span>Implement 'squishy' buttons that depress into the surface.</span>
+</li>
+<li class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-surface-dim mt-1 text-[20px]">radio_button_unchecked</span>
+<span>Ambient colored shadows for elevation hierarchy.</span>
+</li>
+</ul>
+<p>Also, considered adding a subtle noise texture to the background to give it that matte, paper-like quality. Need to test performance implications first.</p>
+<!-- Embedded Image Example -->
+<div class="mt-lg rounded-xl overflow-hidden shadow-sm border border-surface-container relative group">
+<img alt="Playground Inspiration" class="w-full h-auto object-cover max-h-[300px]" data-alt="A macro photograph of an abstract, soft silicone surface in a warm, muted yellow color. The material appears squishy and tactile, illuminated by soft, diffused natural lighting that creates gentle highlights and deep, soft shadows. The overall aesthetic is minimalistic, playful, and calming, fitting perfectly within a light-mode UI theme." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1u7hEWmBhbF2G1lNn50ptQkM0n0e4ONVjZiYQ_46Zlz0lVc66INsVWLduvRaqHXQkenf2Dj4zliC1z_kzo93Y1ebZzbItElnJPu69bMglmlqLR24PyB_gTqWw9oxiILiGupOz9l7jjsyJbscPJcwYc3evbNysHh3qvb-BznlbMAunJvfEddBxtmcQsBMGcyivslxpB8iVGPQDDY-2-RbaYiE5TbLDgGk5KNrIn_tadooK28xRqb7y-5kB5zmbKtNkAjO9Iz5tlCxJ"/>
+<div class="absolute bottom-sm right-sm bg-surface-container-highest/80 backdrop-blur-sm rounded-lg px-sm py-xs font-label-sm text-label-sm text-on-surface opacity-0 group-hover:opacity-100 transition-opacity">
+                                        Inspiration_01.jpg
+                                    </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-gutter bg-surface-container-highest/90 dark:bg-inverse-surface/90 rounded-full px-md py-sm backdrop-blur-lg shadow-[0_20px_50px_rgba(155,69,0,0.15)]">
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:scale-110 hover:bg-secondary-container/20 transition-transform duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-label-sm text-label-sm">Terminal</span>
+</a>
+<a class="flex flex-col items-center gap-1 bg-primary-container text-on-primary-container rounded-full scale-110 shadow-md p-2 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">description</span>
+<span class="font-label-sm text-label-sm">Notes</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:scale-110 hover:bg-secondary-container/20 transition-transform duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">music_note</span>
+<span class="font-label-sm text-label-sm">Music</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant hover:scale-110 hover:bg-secondary-container/20 transition-transform duration-200 p-2 rounded-lg" href="#">
+<span class="material-symbols-outlined">info</span>
+<span class="font-label-sm text-label-sm">About</span>
+</a>
+</nav>
+</body></html>

@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaOS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        "primary": "#775a00",
+        "primary-container": "#ffcb47",
+        "secondary": "#9b4500",
+        "secondary-container": "#ff914e",
+        "background": "#fbf9f1",
+        "surface": "#fbf9f1",
+        "surface-container": "#f0eee6",
+        "surface-container-low": "#f5f4ec",
+        "surface-container-high": "#eae8e0",
+        "surface-container-highest": "#e4e3db",
+        "surface-container-lowest": "#ffffff",
+        "surface-dim": "#dcdad2",
+        "on-surface": "#1b1c17",
+        "on-surface-variant": "#4e4634",
+        "on-primary": "#ffffff",
+        "on-primary-container": "#725600",
+        "on-secondary": "#ffffff",
+        "on-secondary-container": "#6e2f00",
+        "outline": "#807662",
+        "outline-variant": "#d2c5ae",
+        "primary-fixed-dim": "#f2bf3c",
+        "error": "#ba1a1a",
+        "tertiary": "#645e49"
+      },
+      fontFamily: { sans: ["Quicksand","sans-serif"] }
+    }
+  }
+}
+</script>
+<style>
+*{box-sizing:border-box;}
+body{font-family:'Quicksand',sans-serif;overflow:hidden;width:100vw;height:100vh;}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+
+/* Window animations */
+@keyframes winOpen{from{opacity:0;transform:translate(-50%,-50%) scale(0.85);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+@keyframes winClose{from{opacity:1;transform:translate(-50%,-50%) scale(1);}to{opacity:0;transform:translate(-50%,-50%) scale(0.85);}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.win-open{animation:winOpen 0.28s cubic-bezier(0.34,1.56,0.64,1) forwards;}
+.win-close{animation:winClose 0.2s ease-in forwards;}
+
+.app-window{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  z-index:100;display:none;flex-direction:column;
+  border-radius:1.25rem;overflow:hidden;
+  background:#fff;
+  border:1px solid rgba(210,197,174,0.5);
+  box-shadow:0 32px 64px -16px rgba(255,145,78,0.18),0 8px 24px -4px rgba(119,90,0,0.12);
+}
+.app-window.visible{display:flex;}
+
+.win-header{
+  height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;cursor:grab;user-select:none;flex-shrink:0;
+  background:#f5f4ec;border-bottom:1px solid rgba(210,197,174,0.4);
+}
+.win-header:active{cursor:grabbing;}
+
+.ctrl-dot{
+  width:14px;height:14px;border-radius:50%;cursor:pointer;
+  box-shadow:inset 0 -1px 2px rgba(0,0,0,0.15);
+  transition:transform 0.15s;
+}
+.ctrl-dot:hover{transform:scale(1.2);}
+.ctrl-dot:active{transform:scale(0.9);}
+
+.squishy{box-shadow:inset 0 -2px 0 rgba(0,0,0,0.12);transition:all 0.18s cubic-bezier(0.34,1.56,0.64,1);}
+.squishy:active{box-shadow:none;transform:scale(0.97) translateY(1px);}
+.squishy-lg{box-shadow:inset 0 -4px 0 rgba(0,0,0,0.12),0 8px 16px rgba(119,90,0,0.2);transition:all 0.18s cubic-bezier(0.34,1.56,0.64,1);}
+.squishy-lg:active{box-shadow:none;transform:scale(0.96) translateY(2px);}
+
+.cursor-blink{animation:blink 1s step-end infinite;}
+
+#terminal-output,#terminal-input{font-family:'Courier New',Courier,monospace;}
+
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:9999px;background:#e4e3db;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#775a00;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,0.2);}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#775a00;cursor:pointer;border:none;}
+
+.dock-active{background:#ffcb47!important;color:#725600!important;box-shadow:0 4px 16px rgba(255,203,71,0.5)!important;}
+.dock-running::after{content:'';display:block;width:5px;height:5px;border-radius:50%;background:#775a00;margin:2px auto 0;}
+
+.notes-list::-webkit-scrollbar,#terminal-output::-webkit-scrollbar,#playlist-container::-webkit-scrollbar{width:4px;}
+.notes-list::-webkit-scrollbar-thumb,#terminal-output::-webkit-scrollbar-thumb,#playlist-container::-webkit-scrollbar-thumb{background:#d2c5ae;border-radius:9999px;}
+
+.desktop-icon:hover .icon-bg{background:#ffcb47!important;}
+.desktop-icon{transition:transform 0.15s;}
+.desktop-icon:hover{transform:scale(1.08);}
+.desktop-icon:active{transform:scale(0.95);}
+
+.nova-input:focus{outline:none;box-shadow:0 0 0 3px rgba(119,90,0,0.2);}
+
+/* Playful Terminal */
+.terminal-body{background:linear-gradient(180deg,#FFF8E7 0%,#FFF3D6 100%);position:relative;}
+.terminal-body::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(255,203,71,0.08) 0%,transparent 60%),radial-gradient(ellipse at 70% 80%,rgba(255,145,78,0.06) 0%,transparent 60%);pointer-events:none;}
+.term-input-area{background:rgba(255,203,71,0.12);border-top:2px solid rgba(255,203,71,0.3);}
+
+/* Playful Notes */
+.notes-sidebar{background:linear-gradient(180deg,#FFF5DC 0%,#FFE8B8 50%,#FFDDA6 100%);}
+.note-item{border-radius:12px;padding:10px 12px;cursor:pointer;transition:all 0.2s ease;border:2px solid transparent;}
+.note-item:hover{background:rgba(255,203,71,0.25);transform:translateX(4px);}
+.note-item.active{background:rgba(255,203,71,0.35);border-color:#ffcb47;box-shadow:0 4px 12px rgba(255,203,71,0.2);}
+.note-editor-area{background:linear-gradient(180deg,#FFFDF7 0%,#FFF9EE 100%);}
+#note-body{caret-color:#ff914e;line-height:1.8;font-size:14px;}
+#note-body:focus{background:rgba(255,203,71,0.04);}
+.notes-toolbar-btn{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:all 0.2s ease;color:#4e4634;}
+.notes-toolbar-btn:hover{background:rgba(255,203,71,0.3);color:#775a00;transform:scale(1.1);}
+.notes-toolbar-btn:active{transform:scale(0.92);}
+
+/* Music Player */
+.music-drop-area{border:3px dashed #d2c5ae;border-radius:20px;margin:16px;padding:32px 20px;transition:all 0.3s ease;background:rgba(255,203,71,0.04);cursor:pointer;}
+.music-drop-area:hover,.music-drop-area.drag-over{border-color:#ffcb47;background:rgba(255,203,71,0.12);box-shadow:inset 0 0 30px rgba(255,203,71,0.08);transform:scale(1.01);}
+.music-drop-area.drag-over{animation:dropPulse 1.2s ease infinite;}
+@keyframes dropPulse{0%,100%{border-color:#ffcb47;box-shadow:inset 0 0 30px rgba(255,203,71,0.08);}50%{border-color:#ff914e;box-shadow:inset 0 0 40px rgba(255,145,78,0.12);}}
+.playlist-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;cursor:pointer;transition:all 0.2s ease;border:2px solid transparent;}
+.playlist-item:hover{background:rgba(255,203,71,0.18);transform:translateX(4px);}
+.playlist-item.active{background:linear-gradient(135deg,rgba(255,203,71,0.25),rgba(255,145,78,0.15));border-color:rgba(255,203,71,0.5);box-shadow:0 4px 12px rgba(255,203,71,0.15);}
+.music-vinyl{transition:transform 0.5s ease;}
+.music-vinyl.spinning{animation:vinylSpin 3s linear infinite;}
+@keyframes vinylSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+input[type=range]#music-progress{height:8px;background:linear-gradient(90deg,#e4e3db,#d2c5ae);}
+input[type=range]#music-progress::-webkit-slider-thumb{width:18px;height:18px;background:linear-gradient(135deg,#ffcb47,#ff914e);box-shadow:0 2px 8px rgba(255,145,78,0.4);transition:transform 0.15s;}
+input[type=range]#music-progress::-webkit-slider-thumb:hover{transform:scale(1.2);}
+</style>
+</head>
+<body class="font-sans" style="background-image:url('https://lh3.googleusercontent.com/aida-public/AB6AXuD_A_i2HsjwtHRQ1fI6H7mYWc6EpkxURq0N0U0Pxlb0j6RPBgVVRqLyKjTdFZPZHnKDrWQGX8IrqjJMvGYTXj1dBrpRTh2maMx6fIIaDz9_NUVFc9LAqUz7bC2IJkUBZNkhZK2VCw5ynCteCUQawsW5ir1FndKpDy22Xaofahv7MtYrib_jeoKKxHB6i-fkLPAwOw4iY-8O5R1DWa8ehX4GwV2o_rCX5S8TAhbCbjG3bi6W4Sk29Dmbjqb2z4YE2-UfT-nHA10drmS9');background-size:cover;background-position:center;">
+
+<!-- TOP BAR -->
+<header class="fixed top-0 left-0 right-0 h-10 z-50 flex items-center justify-between px-6"
+  style="background:rgba(245,244,236,0.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(210,197,174,0.4);">
+  <div class="flex items-center gap-2 font-bold text-sm" style="color:#775a00;">
+    <span class="material-symbols-outlined text-base">wb_sunny</span>NovaOS
+  </div>
+  <span id="top-clock" class="text-xs font-semibold" style="color:#4e4634;"></span>
+</header>
+
+<!-- DESKTOP ICONS -->
+<div class="fixed left-5 top-14 flex flex-col gap-3 z-10">
+  <button class="desktop-icon flex flex-col items-center gap-1 p-2 rounded-xl" onclick="openApp('terminal')">
+    <div class="icon-bg w-14 h-14 rounded-2xl flex items-center justify-center transition-colors duration-200" style="background:#e4e3db;box-shadow:0 4px 12px rgba(119,90,0,0.12);">
+      <span class="material-symbols-outlined text-3xl" style="color:#775a00;">terminal</span>
+    </div>
+    <span class="text-xs font-bold px-2 py-0.5 rounded-full" style="color:#1b1c17;background:rgba(251,249,241,0.75);backdrop-filter:blur(4px);">Terminal</span>
+  </button>
+  <button class="desktop-icon flex flex-col items-center gap-1 p-2 rounded-xl" onclick="openApp('notes')">
+    <div class="icon-bg w-14 h-14 rounded-2xl flex items-center justify-center transition-colors duration-200" style="background:#e4e3db;box-shadow:0 4px 12px rgba(119,90,0,0.12);">
+      <span class="material-symbols-outlined text-3xl" style="color:#775a00;">description</span>
+    </div>
+    <span class="text-xs font-bold px-2 py-0.5 rounded-full" style="color:#1b1c17;background:rgba(251,249,241,0.75);backdrop-filter:blur(4px);">Notes</span>
+  </button>
+  <button class="desktop-icon flex flex-col items-center gap-1 p-2 rounded-xl" onclick="openApp('music')">
+    <div class="icon-bg w-14 h-14 rounded-2xl flex items-center justify-center transition-colors duration-200" style="background:#e4e3db;box-shadow:0 4px 12px rgba(119,90,0,0.12);">
+      <span class="material-symbols-outlined text-3xl" style="color:#775a00;">music_note</span>
+    </div>
+    <span class="text-xs font-bold px-2 py-0.5 rounded-full" style="color:#1b1c17;background:rgba(251,249,241,0.75);backdrop-filter:blur(4px);">Music</span>
+  </button>
+  <button class="desktop-icon flex flex-col items-center gap-1 p-2 rounded-xl" onclick="openApp('about')">
+    <div class="icon-bg w-14 h-14 rounded-2xl flex items-center justify-center transition-colors duration-200" style="background:#e4e3db;box-shadow:0 4px 12px rgba(119,90,0,0.12);">
+      <span class="material-symbols-outlined text-3xl" style="color:#775a00;">info</span>
+    </div>
+    <span class="text-xs font-bold px-2 py-0.5 rounded-full" style="color:#1b1c17;background:rgba(251,249,241,0.75);backdrop-filter:blur(4px);">About</span>
+  </button>
+</div>
+
+<!-- DOCK -->
+<nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-full"
+  style="background:rgba(228,227,219,0.92);backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(155,69,0,0.18),0 0 0 1px rgba(210,197,174,0.5);">
+  <button id="dock-terminal" onclick="dockClick('terminal')" class="flex flex-col items-center justify-center w-14 h-14 rounded-2xl transition-all duration-200 hover:scale-110 active:scale-90" style="color:#4e4634;">
+    <span class="material-symbols-outlined text-2xl">terminal</span>
+    <span class="text-[10px] font-bold">Terminal</span>
+  </button>
+  <button id="dock-notes" onclick="dockClick('notes')" class="flex flex-col items-center justify-center w-14 h-14 rounded-2xl transition-all duration-200 hover:scale-110 active:scale-90" style="color:#4e4634;">
+    <span class="material-symbols-outlined text-2xl">description</span>
+    <span class="text-[10px] font-bold">Notes</span>
+  </button>
+  <div style="width:1px;height:28px;background:rgba(210,197,174,0.6);margin:0 2px;"></div>
+  <button id="dock-music" onclick="dockClick('music')" class="flex flex-col items-center justify-center w-14 h-14 rounded-2xl transition-all duration-200 hover:scale-110 active:scale-90" style="color:#4e4634;">
+    <span class="material-symbols-outlined text-2xl">music_note</span>
+    <span class="text-[10px] font-bold">Music</span>
+  </button>
+  <button id="dock-about" onclick="dockClick('about')" class="flex flex-col items-center justify-center w-14 h-14 rounded-2xl transition-all duration-200 hover:scale-110 active:scale-90" style="color:#4e4634;">
+    <span class="material-symbols-outlined text-2xl">info</span>
+    <span class="text-[10px] font-bold">About</span>
+  </button>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     TERMINAL WINDOW
+═══════════════════════════════════════════ -->
+<div id="win-terminal" class="app-window" style="width:min(720px,92vw);height:min(520px,80vh);">
+  <div class="win-header" data-win="terminal">
+    <div class="flex gap-2 items-center">
+      <button class="ctrl-dot" style="background:#ff5f57;" onclick="closeApp('terminal')" title="Close"></button>
+      <button class="ctrl-dot" style="background:#f2bf3c;" onclick="minimizeApp('terminal')" title="Minimize"></button>
+      <button class="ctrl-dot" style="background:#28c840;" onclick="maximizeApp('terminal')" title="Maximize"></button>
+    </div>
+    <span class="text-xs font-semibold" style="color:#4e4634;">~/novaos/terminal</span>
+    <div style="width:52px;"></div>
+  </div>
+  <div class="flex flex-col terminal-body" style="height:calc(100% - 44px);">
+    <div id="terminal-output" class="flex-1 overflow-y-auto p-4 relative" style="color:#4e4634;font-size:13px;line-height:1.2;font-family:'Courier New',monospace;"></div>
+    <div class="flex items-center gap-2 px-4 py-3 shrink-0 term-input-area">
+      <span class="text-sm font-bold shrink-0" style="color:#9b4500;font-family:'Courier New',monospace;">nova@os ~$</span>
+      <input id="terminal-input" type="text" autocomplete="off" spellcheck="false"
+        class="flex-1 bg-transparent border-none outline-none text-sm"
+        style="color:#4e4634;caret-color:#ff914e;font-size:13px;font-family:'Courier New',monospace;"
+        placeholder="Type a command…"
+        onkeydown="terminalKeydown(event)"/>
+      <span class="cursor-blink w-2 h-4 rounded-sm shrink-0" style="background:#ff914e;"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     NOTES WINDOW
+═══════════════════════════════════════════ -->
+<div id="win-notes" class="app-window" style="width:min(860px,94vw);height:min(580px,84vh);">
+  <div class="win-header" data-win="notes">
+    <div class="flex gap-2 items-center">
+      <button class="ctrl-dot" style="background:#ff5f57;" onclick="closeApp('notes')" title="Close"></button>
+      <button class="ctrl-dot" style="background:#f2bf3c;" onclick="minimizeApp('notes')" title="Minimize"></button>
+      <button class="ctrl-dot" style="background:#28c840;" onclick="maximizeApp('notes')" title="Maximize"></button>
+    </div>
+    <div class="flex items-center gap-1.5 text-xs font-semibold" style="color:#4e4634;">
+      <span class="material-symbols-outlined" style="font-size:15px;">description</span>Notes
+    </div>
+    <div style="width:52px;"></div>
+  </div>
+  <div class="flex" style="height:calc(100% - 44px);">
+    <!-- Sidebar -->
+    <div class="flex flex-col shrink-0 notes-sidebar" style="width:240px;border-right:2px solid rgba(255,203,71,0.3);">
+      <div class="p-3 shrink-0">
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-base" style="color:#ff914e;font-size:16px;">search</span>
+          <input id="notes-search" type="text" placeholder="Search notes…"
+            class="w-full rounded-xl pl-8 pr-3 py-2.5 text-xs nova-input"
+            style="background:rgba(255,255,255,0.6);border:2px solid rgba(255,203,71,0.25);color:#1b1c17;backdrop-filter:blur(4px);"
+            oninput="renderNotesList()"/>
+        </div>
+      </div>
+      <div id="notes-list" class="notes-list flex-1 px-2 pb-2 flex flex-col gap-1 overflow-y-auto"></div>
+      <div class="p-3 shrink-0" style="border-top:2px solid rgba(255,203,71,0.25);">
+        <button onclick="newNote()" class="squishy w-full rounded-xl py-2.5 flex items-center justify-center gap-2 text-xs font-bold transition-all hover:scale-[1.02]"
+          style="background:linear-gradient(135deg,#ffcb47,#ff914e);color:#ffffff;box-shadow:0 4px 16px rgba(255,145,78,0.3);">
+          <span class="material-symbols-outlined text-base">edit</span>New Note
+        </button>
+      </div>
+    </div>
+    <!-- Editor -->
+    <div class="flex flex-col flex-1 overflow-hidden note-editor-area">
+      <div class="flex items-center justify-between px-4 h-12 shrink-0" style="border-bottom:2px solid rgba(255,203,71,0.15);background:rgba(255,203,71,0.06);">
+        <div class="flex items-center gap-1">
+          <button onclick="execFmt('bold')" class="notes-toolbar-btn" title="Bold">
+            <span class="material-symbols-outlined text-base">format_bold</span>
+          </button>
+          <button onclick="execFmt('italic')" class="notes-toolbar-btn" title="Italic">
+            <span class="material-symbols-outlined text-base">format_italic</span>
+          </button>
+          <button onclick="execFmt('underline')" class="notes-toolbar-btn" title="Underline">
+            <span class="material-symbols-outlined text-base">format_underlined</span>
+          </button>
+          <div style="width:1px;height:22px;background:rgba(255,203,71,0.3);margin:0 6px;"></div>
+          <button onclick="execFmt('insertUnorderedList')" class="notes-toolbar-btn" title="List">
+            <span class="material-symbols-outlined text-base">format_list_bulleted</span>
+          </button>
+        </div>
+        <button id="notes-delete-btn" onclick="deleteCurrentNote()"
+          class="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all hover:scale-105 active:scale-95"
+          style="background:#ffdad6;color:#ba1a1a;display:none;">
+          <span class="material-symbols-outlined text-base">delete</span>Delete
+        </button>
+      </div>
+      <input id="note-title" type="text" placeholder="Note title…"
+        class="px-5 pt-4 pb-2 text-2xl font-bold border-none outline-none nova-input select-text"
+        style="color:#1b1c17;background:transparent;flex-shrink:0;"
+        oninput="scheduleNoteSave()"/>
+      <div id="note-body" contenteditable="true"
+        class="flex-1 overflow-y-auto px-5 py-3 text-sm leading-relaxed outline-none select-text"
+        style="color:#4e4634;min-height:0;"
+        oninput="scheduleNoteSave()"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MUSIC WINDOW
+═══════════════════════════════════════════ -->
+<div id="win-music" class="app-window" style="width:min(820px,94vw);height:min(560px,84vh);">
+  <div class="win-header" data-win="music">
+    <div class="flex gap-2 items-center">
+      <button class="ctrl-dot" style="background:#ff5f57;" onclick="closeApp('music')" title="Close"></button>
+      <button class="ctrl-dot" style="background:#f2bf3c;" onclick="minimizeApp('music')" title="Minimize"></button>
+      <button class="ctrl-dot" style="background:#28c840;" onclick="maximizeApp('music')" title="Maximize"></button>
+    </div>
+    <div class="flex items-center gap-1.5 text-xs font-semibold" style="color:#4e4634;">
+      <span class="material-symbols-outlined" style="font-size:15px;">music_note</span>Music Player
+    </div>
+    <div style="width:52px;"></div>
+  </div>
+  <div class="flex" style="height:calc(100% - 44px);">
+    <!-- Player panel -->
+    <div class="flex flex-col items-center justify-between p-6 shrink-0" style="width:300px;background:linear-gradient(180deg,#FFF8E7 0%,#FFF0D0 100%);border-right:2px solid rgba(255,203,71,0.3);">
+      <div class="w-44 h-44 rounded-3xl flex items-center justify-center shrink-0 relative overflow-hidden"
+        style="background:linear-gradient(135deg,#ffcb47,#ff914e);box-shadow:0 16px 40px rgba(155,69,0,0.25);">
+        <div id="music-vinyl-disc" class="music-vinyl absolute inset-0 flex items-center justify-center">
+          <div class="w-20 h-20 rounded-full flex items-center justify-center" style="background:rgba(255,255,255,0.2);backdrop-filter:blur(2px);">
+            <div class="w-6 h-6 rounded-full" style="background:rgba(255,255,255,0.4);"></div>
+          </div>
+        </div>
+        <span class="material-symbols-outlined relative z-10" style="font-size:48px;color:rgba(255,255,255,0.9);">music_note</span>
+      </div>
+      <div class="text-center w-full mt-4">
+        <div id="music-track-name" class="font-bold text-base truncate" style="color:#1b1c17;">No track loaded</div>
+        <div id="music-artist" class="text-sm mt-0.5 truncate" style="color:#807662;">Upload a file to begin</div>
+      </div>
+      <div class="w-full mt-4">
+        <input id="music-progress" type="range" min="0" max="100" value="0" step="0.1"
+          class="w-full" style="accent-color:#775a00;"
+          oninput="seekMusic(this.value)"/>
+        <div class="flex justify-between text-xs mt-1 font-semibold" style="color:#807662;">
+          <span id="music-current">0:00</span>
+          <span id="music-duration">0:00</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 mt-4">
+        <button onclick="musicPrev()" class="squishy w-11 h-11 rounded-full flex items-center justify-center transition-all hover:scale-110"
+          style="background:rgba(255,203,71,0.2);color:#775a00;">
+          <span class="material-symbols-outlined text-xl">skip_previous</span>
+        </button>
+        <button id="music-play-btn" onclick="togglePlay()"
+          class="squishy-lg w-16 h-16 rounded-full flex items-center justify-center transition-all hover:scale-105"
+          style="background:linear-gradient(135deg,#ffcb47,#ff914e);color:#ffffff;">
+          <span id="music-play-icon" class="material-symbols-outlined text-3xl" style="font-variation-settings:'FILL' 1;">play_arrow</span>
+        </button>
+        <button onclick="musicNext()" class="squishy w-11 h-11 rounded-full flex items-center justify-center transition-all hover:scale-110"
+          style="background:rgba(255,203,71,0.2);color:#775a00;">
+          <span class="material-symbols-outlined text-xl">skip_next</span>
+        </button>
+      </div>
+    </div>
+    <!-- Playlist panel -->
+    <div class="flex flex-col flex-1 overflow-hidden" style="background:linear-gradient(180deg,#FFFDF7 0%,#FFF9EE 100%);">
+      <div class="flex items-center justify-between px-5 py-3 shrink-0" style="border-bottom:2px solid rgba(255,203,71,0.15);background:rgba(255,203,71,0.06);">
+        <span class="font-bold text-sm" style="color:#1b1c17;">Playlist</span>
+        <span id="playlist-count" class="text-xs font-semibold px-3 py-1 rounded-full" style="background:linear-gradient(135deg,rgba(255,203,71,0.25),rgba(255,145,78,0.15));color:#775a00;">0 tracks</span>
+      </div>
+      <div id="music-dropzone" class="flex flex-col items-center justify-center flex-1 gap-4">
+        <div id="drop-area" class="music-drop-area flex flex-col items-center gap-3 w-full text-center"
+          ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+          <div class="w-20 h-20 rounded-2xl flex items-center justify-center" style="background:linear-gradient(135deg,rgba(255,203,71,0.2),rgba(255,145,78,0.15));">
+            <span class="material-symbols-outlined" style="font-size:40px;color:#ff914e;">cloud_upload</span>
+          </div>
+          <p class="text-sm font-bold" style="color:#4e4634;">Drag & drop audio files here</p>
+          <p class="text-xs" style="color:#807662;">Supports MP3, WAV, OGG, FLAC, M4A</p>
+          <div class="flex items-center gap-3 w-full max-w-xs mt-1">
+            <div class="flex-1 h-px" style="background:#d2c5ae;"></div>
+            <span class="text-xs font-bold" style="color:#807662;">OR</span>
+            <div class="flex-1 h-px" style="background:#d2c5ae;"></div>
+          </div>
+          <label class="squishy flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all hover:scale-105"
+            style="background:linear-gradient(135deg,#ffcb47,#ff914e);color:#ffffff;box-shadow:0 4px 16px rgba(255,145,78,0.3);">
+            <span class="material-symbols-outlined text-base">folder_open</span>Browse from Device
+            <input id="music-file-input" type="file" accept="audio/*" multiple class="hidden" onchange="loadMusicFiles(this.files)"/>
+          </label>
+        </div>
+      </div>
+      <div id="playlist-container" class="flex-1 overflow-y-auto px-3 py-2 flex-col gap-1" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+<audio id="music-audio"></audio>
+
+<!-- ═══════════════════════════════════════════
+     ABOUT WINDOW
+═══════════════════════════════════════════ -->
+<div id="win-about" class="app-window" style="width:min(540px,92vw);height:min(560px,84vh);">
+  <div class="win-header" data-win="about">
+    <div class="flex gap-2 items-center">
+      <button class="ctrl-dot" style="background:#ff5f57;" onclick="closeApp('about')" title="Close"></button>
+      <button class="ctrl-dot" style="background:#f2bf3c;" onclick="minimizeApp('about')" title="Minimize"></button>
+      <button class="ctrl-dot" style="background:#28c840;" onclick="maximizeApp('about')" title="Maximize"></button>
+    </div>
+    <span class="text-xs font-semibold" style="color:#4e4634;">About NovaOS</span>
+    <div style="width:52px;"></div>
+  </div>
+  <div class="flex flex-col items-center text-center overflow-y-auto p-8 gap-6" style="height:calc(100% - 44px);">
+    <div class="relative group">
+      <div class="w-28 h-28 rounded-3xl flex items-center justify-center transition-transform duration-500 group-hover:rotate-6"
+        style="background:linear-gradient(135deg,#ffcb47 0%,#ff914e 100%);box-shadow:0 16px 40px rgba(155,69,0,0.2);">
+        <span class="material-symbols-outlined" style="font-size:56px;color:#ffffff;font-variation-settings:'FILL' 1;">toys</span>
+      </div>
+    </div>
+    <div>
+      <h1 class="text-4xl font-bold" style="color:#1b1c17;letter-spacing:-0.02em;">Hello, World.</h1>
+      <p class="text-sm font-semibold mt-1" style="color:#807662;">NovaOS &middot; v1.0.4 Beta</p>
+    </div>
+    <p class="text-sm leading-relaxed max-w-sm" style="color:#4e4634;">
+      Welcome to your new digital sanctuary. NovaOS is designed to be a warm, sun-drenched workspace
+      that prioritizes joy over pure utility. It&rsquo;s not just an interface &mdash; it&rsquo;s a creative playground.
+    </p>
+    <div class="flex flex-wrap justify-center gap-2">
+      <span class="px-3 py-1 rounded-full text-xs font-bold" style="background:rgba(119,90,0,0.1);color:#5a4300;">Optimistic Design</span>
+      <span class="px-3 py-1 rounded-full text-xs font-bold" style="background:rgba(255,145,78,0.15);color:#6e2f00;">Tactile Modernism</span>
+      <span class="px-3 py-1 rounded-full text-xs font-bold" style="background:rgba(255,203,71,0.25);color:#725600;">Soft Minimalism</span>
+    </div>
+    <div class="w-full rounded-2xl p-4 text-left" style="background:#f5f4ec;">
+      <div class="grid grid-cols-2 gap-y-2 text-xs">
+        <span class="font-bold" style="color:#807662;">Version</span><span class="font-semibold" style="color:#1b1c17;">1.0.4 Beta</span>
+        <span class="font-bold" style="color:#807662;">Engine</span><span class="font-semibold" style="color:#1b1c17;">HTML5 / Vanilla JS</span>
+        <span class="font-bold" style="color:#807662;">Design System</span><span class="font-semibold" style="color:#1b1c17;">Material You &middot; Warm</span>
+        <span class="font-bold" style="color:#807662;">Font</span><span class="font-semibold" style="color:#1b1c17;">Quicksand</span>
+        <span class="font-bold" style="color:#807662;">Color Mode</span><span class="font-semibold" style="color:#1b1c17;">Light (always sunny &#9728;)</span>
+      </div>
+    </div>
+    <button class="squishy flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold transition-all hover:scale-105"
+      style="background:#ff914e;color:#ffffff;">
+      <span class="material-symbols-outlined text-base">waving_hand</span>Contact the Creators
+    </button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// WINDOW MANAGER — one app open at a time
+// ═══════════════════════════════════════════════════════
+const APPS = ['terminal','notes','music','about'];
+let activeApp = null;
+let minimizedApp = null;
+let maximizedApp = null;
+const origSizes = {};
+
+function getWin(id){ return document.getElementById('win-'+id); }
+function getDock(id){ return document.getElementById('dock-'+id); }
+
+function openApp(id){
+  if(activeApp === id){ return; } // already open, do nothing
+  if(activeApp && activeApp !== id){
+    // Close current, then open new
+    const cur = activeApp;
+    _closeAnim(cur, ()=>{ _showApp(id); });
+  } else if(minimizedApp === id){
+    minimizedApp = null;
+    _showApp(id);
+  } else {
+    _showApp(id);
+  }
+}
+
+function _showApp(id){
+  const win = getWin(id);
+  // Reset position to center
+  win.style.top = '50%';
+  win.style.left = '50%';
+  win.style.transform = 'translate(-50%,-50%)';
+  win.style.borderRadius = '1.25rem';
+  win.classList.add('visible','win-open');
+  win.classList.remove('win-close');
+  win.style.zIndex = 200;
+  activeApp = id;
+  minimizedApp = null;
+  updateDock();
+  win.addEventListener('animationend', ()=>{ win.classList.remove('win-open'); }, {once:true});
+  // App init
+  if(id==='terminal') initTerminal();
+  if(id==='notes') initNotes();
+}
+
+function closeApp(id){
+  if(activeApp===id || minimizedApp===id){
+    _closeAnim(id, ()=>{});
+  }
+}
+
+function _closeAnim(id, cb){
+  const win = getWin(id);
+  win.classList.remove('win-open');
+  win.classList.add('win-close');
+  if(activeApp===id) activeApp=null;
+  if(minimizedApp===id) minimizedApp=null;
+  if(maximizedApp===id){ maximizedApp=null; }
+  updateDock();
+  setTimeout(()=>{
+    win.classList.remove('visible','win-close');
+    cb();
+  }, 220);
+}
+
+function minimizeApp(id){
+  if(activeApp!==id) return;
+  const win = getWin(id);
+  win.classList.remove('win-open');
+  win.classList.add('win-close');
+  activeApp = null;
+  minimizedApp = id;
+  updateDock();
+  setTimeout(()=>{ win.classList.remove('visible','win-close'); }, 220);
+}
+
+function maximizeApp(id){
+  const win = getWin(id);
+  if(maximizedApp===id){
+    const s = origSizes[id];
+    if(s){ win.style.width=s.w; win.style.height=s.h; win.style.top=s.t; win.style.left=s.l; win.style.transform=s.tr; win.style.borderRadius=s.br; }
+    maximizedApp=null;
+  } else {
+    const r = win.getBoundingClientRect();
+    origSizes[id]={w:win.style.width,h:win.style.height,t:win.style.top,l:win.style.left,tr:win.style.transform,br:win.style.borderRadius};
+    win.style.width='100vw'; win.style.height='calc(100vh - 40px)';
+    win.style.top='40px'; win.style.left='0';
+    win.style.transform='none'; win.style.borderRadius='0';
+    maximizedApp=id;
+  }
+}
+
+function dockClick(id){
+  if(activeApp===id){ minimizeApp(id); }
+  else if(minimizedApp===id){ minimizedApp=null; _showApp(id); }
+  else { openApp(id); }
+}
+
+function updateDock(){
+  APPS.forEach(id=>{
+    const btn = getDock(id);
+    if(!btn) return;
+    btn.classList.remove('dock-active','dock-running');
+    btn.style.background='';
+    btn.style.color='#4e4634';
+    btn.style.boxShadow='';
+    if(activeApp===id){
+      btn.classList.add('dock-active','dock-running');
+    } else if(minimizedApp===id){
+      btn.classList.add('dock-running');
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// DRAG
+// ═══════════════════════════════════════════════════════
+(function(){
+  let drag=false, dw=null, ox=0, oy=0, sx=0, sy=0;
+  document.addEventListener('mousedown', e=>{
+    const hdr = e.target.closest('.win-header');
+    if(!hdr) return;
+    const id = hdr.dataset.win;
+    if(!id) return;
+    dw = getWin(id);
+    if(!dw || maximizedApp===id) return;
+    drag=true;
+    const r = dw.getBoundingClientRect();
+    dw.style.transform='none';
+    dw.style.top=r.top+'px';
+    dw.style.left=r.left+'px';
+    ox=r.left; oy=r.top; sx=e.clientX; sy=e.clientY;
+    dw.style.opacity='0.93';
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', e=>{
+    if(!drag||!dw) return;
+    dw.style.left=(ox+e.clientX-sx)+'px';
+    dw.style.top=(oy+e.clientY-sy)+'px';
+  });
+  document.addEventListener('mouseup', ()=>{
+    if(!drag||!dw) return;
+    drag=false; dw.style.opacity=''; dw=null;
+  });
+})();
+
+// ═══════════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════════
+function updateClock(){
+  const n=new Date(), h=n.getHours(), m=n.getMinutes();
+  const ap=h>=12?'PM':'AM', hh=h%12||12, mm=String(m).padStart(2,'0');
+  document.getElementById('top-clock').textContent=
+    hh+':'+mm+' '+ap+'  ·  '+n.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+updateClock(); setInterval(updateClock,1000);
+
+// Escape closes active window
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'&&activeApp) closeApp(activeApp); });
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// TERMINAL — playful light theme, expanded command set
+// ═══════════════════════════════════════════════════════
+let termBooted = false;
+
+// ── Virtual Filesystem ──────────────────────────────────
+const VFS = {
+  '/': { type:'dir', children:['apps','notes','music','home'] },
+  '/apps': { type:'dir', children:['terminal','notes','music','about'] },
+  '/notes': { type:'dir', children:['ideas.md','todo.md'] },
+  '/music': { type:'dir', children:['vibe.mp3','sunsets.flac'] },
+  '/home': { type:'dir', children:['nova'] },
+  '/home/nova': { type:'dir', children:['README.md','.novarc','dreams.txt'] },
+  '/home/nova/README.md': { type:'file', content:'# Welcome, nova!\nThis is your home in NovaOS.\nExplore, create, dream. ✨' },
+  '/home/nova/.novarc': { type:'file', content:'# NovaOS runtime config\nTHEME=warm-golden\nPROMPT=nova@os ~$\nSHELL=/bin/novash' },
+  '/home/nova/dreams.txt': { type:'file', content:'To build something beautiful.\nTo make people smile.\nTo write code that feels like sunshine. ☀️' },
+  '/notes/ideas.md': { type:'file', content:'## Ideas\n- Build a web OS\n- Make it golden\n- Add fun commands\n- ???\n- Profit 🌟' },
+  '/notes/todo.md': { type:'file', content:'## TODO\n[ ] Learn everything\n[x] Build NovaOS\n[ ] Sleep' },
+};
+
+let cwd = '/home/nova';
+const termHistory = [];
+let histIdx = -1;
+
+// ── Command History ─────────────────────────────────────
+const cmdHistory = [];
+
+// ── Color helpers ───────────────────────────────────────
+const C = {
+  cmd:  s => `<span style="color:#9b4500;font-weight:bold;">${s}</span>`,
+  dir:  s => `<span style="color:#775a00;font-weight:bold;">${s}</span>`,
+  file: s => `<span style="color:#ff914e;">${s}</span>`,
+  ok:   s => `<span style="color:#28a745;font-weight:bold;">${s}</span>`,
+  err:  s => `<span style="color:#d93025;font-weight:bold;">${s}</span>`,
+  dim:  s => `<span style="color:#807662;">${s}</span>`,
+  hi:   s => `<span style="color:#4e4634;">${s}</span>`,
+  gold: s => `<span style="color:#9b4500;font-weight:600;">${s}</span>`,
+  mag:  s => `<span style="color:#9c27b0;font-weight:bold;">${s}</span>`,
+  cyan: s => `<span style="color:#0097a7;font-weight:bold;">${s}</span>`,
+};
+
+function resolvePath(p) {
+  if (!p || p === '~') return '/home/nova';
+  if (p.startsWith('/')) return p.replace(/\/+$/, '') || '/';
+  const base = cwd === '/' ? '' : cwd;
+  const parts = (base + '/' + p).split('/').filter(Boolean);
+  const resolved = [];
+  for (const part of parts) {
+    if (part === '..') resolved.pop();
+    else if (part !== '.') resolved.push(part);
+  }
+  return '/' + resolved.join('/');
+}
+
+function cwdDisplay() {
+  return cwd === '/home/nova' ? '~' : cwd;
+}
+
+// ── Fortune pool ────────────────────────────────────────
+const fortunes = [
+  "The best code is the code that makes someone smile. 😊",
+  "Every pixel is a possibility. ✨",
+  "You are one `git commit` away from greatness.",
+  "The terminal is mightier than the GUI.",
+  "sudo make me a sandwich. 🥪",
+  "There's no place like 127.0.0.1.",
+  "Keep calm and `rm -rf node_modules` when needed.",
+  "In a world of dark themes, be golden. ☀️",
+  "The cloud is just someone else's computer ☁️",
+  "Life is short. Use a good font.",
+  "It works on my machine 🤷",
+  "Why do programmers prefer dark mode? Because light attracts bugs! 🐛",
+];
+
+const moods = ['✨ Absolutely radiant today!','😴 Running on coffee and dreams','🎵 Feeling musical','🌈 Optimistically chaotic','🍵 Calm like chamomile tea','🚀 Ready to launch','🌙 Dreamy and contemplative','🌻 Sunny-side up','⚡ Electrically caffeinated'];
+const memes = [
+  '[ me seeing a bug ]\n       ┌──────────────────────────────┐\n       │ this is fine. everything is  │\n       │ fine. 🔥🐶🔥                 │\n       └──────────────────────────────┘',
+  '  ( •_•)         it compiles...\n  ( •_•)>⌐■-■     but does it run?\n  (⌐■_■)           ship it.',
+  '  bug report:    it\'s broken\n  me:             works on my machine\n  solution:       ship my machine',
+  '  [programmer at 2am]\n  "I\'ll fix it tomorrow."\n  [programmer at 2am the next day]\n  "oh no"',
+];
+
+const dances = ['(ノ^_^)ノ ♪','♪ ヽ(^_^ヽ)','(ノ^_^)ノ ♪♫♪','( ˘ ³˘)ノ♪','♫ヽ(°▽°)ノ♫'];
+
+// ── Commands ────────────────────────────────────────────
+const CMDS = {
+
+  help: (args) => {
+    const all = [
+      ['','─── Basic ───────────────────────────────'],
+      ['help',      'show this help message'],
+      ['clear',     'clear the terminal'],
+      ['date',      'show current date & time'],
+      ['echo',      '[text]  print text'],
+      ['history',   'show command history'],
+      ['','─── Filesystem ──────────────────────────'],
+      ['pwd',       'print working directory'],
+      ['ls',        '[path]  list directory contents'],
+      ['cd',        '[path]  change directory'],
+      ['mkdir',     '[name]  create a directory'],
+      ['touch',     '[name]  create a file'],
+      ['cat',       '[file]  show file contents'],
+      ['','─── System ──────────────────────────────'],
+      ['whoami',    'who are you?'],
+      ['uname',     'system information'],
+      ['ps',        'list running processes'],
+      ['top',       'show live system stats'],
+      ['ping',      '[host]  ping a host'],
+      ['reboot',    'restart the terminal 🔄'],
+      ['shutdown',  'shut it all down 🌙'],
+      ['','─── Fun ─────────────────────────────────'],
+      ['neofetch',  'system info art'],
+      ['mood',      'check system mood'],
+      ['fortune',   'print a fortune cookie 🥠'],
+      ['random',    'random number generator'],
+      ['glitch',    'initiate visual glitch'],
+      ['duck',      'quack 🦆'],
+      ['coffee',    'brew a cup ☕'],
+      ['dance',     'make the terminal dance'],
+      ['meme',      'output a random meme'],
+      ['cowsay',    '[text]  the cow says...'],
+      ['cmatrix',   'playful falling text effect'],
+    ];
+    const lines = [C.cmd('┌─ Available Commands ─────────────────────────┐'), ''];
+    all.forEach(([cmd, desc]) => {
+      if (!cmd) lines.push(C.dim(desc));
+      else lines.push(`  ${C.gold(cmd.padEnd(12))} ${C.hi(desc)}`);
+    });
+    lines.push('', C.dim('Tip: commands are case-insensitive and trimmed ✨'));
+    return lines;
+  },
+
+  clear: () => { clearTerm(); return []; },
+
+  date: () => {
+    const n = new Date();
+    return [
+      C.hi('📅 ' + n.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})),
+      C.hi('🕐 ' + n.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'})),
+      C.dim('Timezone: ' + Intl.DateTimeFormat().resolvedOptions().timeZone),
+    ];
+  },
+
+  history: () => {
+    if (!cmdHistory.length) return [C.dim('No commands in history yet.')];
+    return cmdHistory.map((c, i) => `  ${C.dim((i+1).toString().padStart(3)+'.')} ${C.hi(c)}`);
+  },
+
+  pwd: () => [C.gold(cwd)],
+
+  ls: (args) => {
+    const target = resolvePath(args || cwd);
+    const node = VFS[target];
+    if (!node) return [C.err('ls: ' + esc(target) + ': No such file or directory')];
+    if (node.type === 'file') return [C.file(target.split('/').pop())];
+    const items = node.children || [];
+    return items.map(name => {
+      const childPath = (target === '/' ? '' : target) + '/' + name;
+      const child = VFS[childPath];
+      return child && child.type === 'dir'
+        ? C.dir(name + '/')
+        : C.file(name);
+    });
+  },
+
+  cd: (args) => {
+    const target = resolvePath(args);
+    if (!VFS[target]) return [C.err('cd: ' + esc(args || '~') + ': No such directory')];
+    if (VFS[target].type === 'file') return [C.err('cd: ' + esc(args) + ': Not a directory')];
+    cwd = target;
+    updatePrompt();
+    return [];
+  },
+
+  mkdir: (args) => {
+    if (!args) return [C.err('mkdir: missing operand')];
+    const target = resolvePath(args);
+    if (VFS[target]) return [C.err('mkdir: cannot create directory \'' + esc(args) + '\': File exists')];
+    VFS[target] = { type:'dir', children:[] };
+    const parent = resolvePath(args.split('/').slice(0,-1).join('/') || cwd);
+    if (VFS[parent] && VFS[parent].children) VFS[parent].children.push(args.split('/').pop());
+    return [C.ok('[OK]') + ' ' + C.hi('Directory \'' + esc(args) + '\' created ✓')];
+  },
+
+  touch: (args) => {
+    if (!args) return [C.err('touch: missing file operand')];
+    const target = resolvePath(args);
+    if (!VFS[target]) {
+      VFS[target] = { type:'file', content:'' };
+      const parentPath = target.split('/').slice(0,-1).join('/') || '/';
+      if (VFS[parentPath] && VFS[parentPath].children) VFS[parentPath].children.push(args.split('/').pop());
+    }
+    return [C.ok('[OK]') + ' ' + C.hi('File \'' + esc(args) + '\' created/updated ✓')];
+  },
+
+  cat: (args) => {
+    if (!args) return [C.err('cat: missing filename')];
+    const target = resolvePath(args);
+    const node = VFS[target];
+    if (!node) return [C.err('cat: ' + esc(args) + ': No such file or directory')];
+    if (node.type === 'dir') return [C.err('cat: ' + esc(args) + ': Is a directory')];
+    return node.content.split('\n').map(l => C.hi(l));
+  },
+
+  whoami: () => [
+    C.cmd('nova') + C.hi(' — a curious explorer of digital spaces ✨'),
+    C.dim('uid=1000(nova) gid=1000(nova) groups=1000(nova),420(dreamers),69(builders)'),
+  ],
+
+  uname: (args) => {
+    const full = args === '-a';
+    const lines = ['NovaOS 1.0.4-warm-golden #1 SMP ' + new Date().toDateString() + ' nova@digital'];
+    if (full) lines.push(
+      C.dim('Platform  : Web Browser / HTML5'),
+      C.dim('Kernel    : NovaSH 1.0.4-playful'),
+      C.dim('Arch      : js-wasm-warm'),
+      C.dim('Compiler  : Quicksand 7.0 (Vanilla)'),
+    );
+    return lines;
+  },
+
+  ps: () => [
+    C.dim('  PID   TTY   TIME     CMD'),
+    `  ${C.gold('1')}     pts/0 00:00:01 ${C.hi('novash')}`,
+    `  ${C.gold('42')}    pts/0 00:00:00 ${C.hi('music-daemon')}`,
+    `  ${C.gold('69')}    pts/0 00:00:02 ${C.hi('vibe-manager')}`,
+    `  ${C.gold('137')}   pts/0 00:00:00 ${C.hi('notes-autosave')}`,
+    `  ${C.gold('404')}   pts/0 99:99:99 ${C.hi('fun-generator')}`,
+    `  ${C.gold('420')}   pts/0 00:00:00 ${C.hi('sunshine-module')}`,
+  ],
+
+  top: () => [
+    C.cmd('Nova System Monitor — live snapshot'),
+    C.dim('─'.repeat(46)),
+    C.hi('CPU  ') + renderBar(Math.random()*60+10) + C.dim(' ' + (Math.random()*60+10).toFixed(1)+'%'),
+    C.hi('MEM  ') + renderBar(Math.random()*40+30) + C.dim(' ' + (Math.random()*40+30).toFixed(1)+'%'),
+    C.hi('VIBE ') + renderBar(95) + C.dim(' 95.0% ✨'),
+    C.hi('JOY  ') + renderBar(100) + C.dim(' 100% 🌟'),
+    '',
+    C.dim('press q to quit (just kidding, there\'s no q)'),
+  ],
+
+  ping: (args) => {
+    const host = args || 'novaos.local';
+    const ms = () => (Math.random()*20+1).toFixed(3);
+    return [
+      C.hi('PING ' + esc(host) + ' (127.0.0.1): 56 data bytes'),
+      C.ok('64 bytes from ' + esc(host) + ': icmp_seq=0 ttl=64 time=' + ms() + ' ms'),
+      C.ok('64 bytes from ' + esc(host) + ': icmp_seq=1 ttl=64 time=' + ms() + ' ms'),
+      C.ok('64 bytes from ' + esc(host) + ': icmp_seq=2 ttl=64 time=' + ms() + ' ms'),
+      '',
+      C.dim('--- ' + esc(host) + ' ping statistics ---'),
+      C.dim('3 packets transmitted, 3 received, 0% packet loss 🎯'),
+    ];
+  },
+
+  reboot: () => {
+    setTimeout(() => {
+      const out = document.getElementById('terminal-output');
+      out.style.transition = 'opacity 0.4s';
+      out.style.opacity = '0';
+      setTimeout(() => {
+        termBooted = false;
+        out.innerHTML = '';
+        out.style.opacity = '1';
+        initTerminal();
+      }, 500);
+    }, 800);
+    return [C.cmd('System rebooting… 🔄'), C.dim('Saving state... Unloading modules... See you in a sec!')];
+  },
+
+  shutdown: () => {
+    setTimeout(() => {
+      const out = document.getElementById('terminal-output');
+      const inp = document.getElementById('terminal-input').parentElement;
+      out.style.transition = 'opacity 1.2s';
+      out.style.opacity = '0';
+      setTimeout(() => {
+        out.innerHTML = `<div style="text-align:center;padding:40px 0;">${C.dim('System halted. 🌙')}<br>${C.dim('It was a beautiful session.')}</div>`;
+        out.style.opacity = '1';
+      }, 1300);
+    }, 400);
+    return [
+      C.hi('Shutting down NovaOS…'),
+      C.dim('[  0.000] Flushing music buffers…'),
+      C.dim('[  0.120] Saving notes to /home/nova/notes/…'),
+      C.dim('[  0.240] Unmounting /dreams…'),
+      C.dim('[  0.360] Powering off sunshine module…'),
+      C.gold('Good night, nova. 🌙 ✨'),
+    ];
+  },
+
+  neofetch: () => {
+    const browser = navigator.userAgent.includes('Chrome') ? 'Chrome' : navigator.userAgent.includes('Firefox') ? 'Firefox' : 'Unknown';
+    return [
+      C.gold('        ██████████        ') + '  ' + C.cmd('nova') + C.dim('@') + C.cmd('novaos'),
+      C.gold('      ████░░░░░░████      ') + '  ' + C.dim('─'.repeat(14)),
+      C.gold('    ████░░  ██  ░░████    ') + '  ' + C.hi('OS:      ') + 'NovaOS 1.0.4 Beta ☀️',
+      C.gold('    ████░░  ██  ░░████    ') + '  ' + C.hi('Shell:   ') + 'NovaSH 1.0.4',
+      C.gold('    ████░░░░░░░░░░████    ') + '  ' + C.hi('Theme:   ') + 'Warm Golden · Material You',
+      C.gold('    ████████████████████  ') + '  ' + C.hi('Font:    ') + 'Quicksand',
+      C.gold('      ████████████████    ') + '  ' + C.hi('Browser: ') + browser,
+      C.gold('        ████████████      ') + '  ' + C.hi('Memory:  ') + 'Infinite joy 🌟',
+      '                              ' + '  ' + C.hi('Uptime:  ') + 'Since the big bang ∞',
+      '',
+      '  ' + ['#ff5f57','#f2bf3c','#28c840','#775a00','#ff914e','#9b4500','#ffcb47','#4e4634']
+        .map(c => `<span style="background:${c};color:${c};padding:0 6px;border-radius:3px;">██</span>`).join(' '),
+    ];
+  },
+
+  mood: () => {
+    const m = moods[Math.floor(Math.random()*moods.length)];
+    return [
+      C.hi('Checking system mood…'),
+      '',
+      `  System mood: ${C.gold(m)}`,
+      '',
+      C.dim('Mood calibrated using advanced vibes-detection™'),
+    ];
+  },
+
+  fortune: () => {
+    const f = fortunes[Math.floor(Math.random()*fortunes.length)];
+    return [
+      C.gold('  ╔══════════════════════════════════════════╗'),
+      C.gold('  ║') + C.hi('  🥠 Fortune Cookie                       ') + C.gold('║'),
+      C.gold('  ╠══════════════════════════════════════════╣'),
+      C.gold('  ║  ') + C.hi(f.padEnd(41)) + C.gold('║'),
+      C.gold('  ╚══════════════════════════════════════════╝'),
+    ];
+  },
+
+  random: (args) => {
+    const max = parseInt(args) || 100;
+    const n = Math.floor(Math.random() * (max + 1));
+    return [
+      C.hi('🎲 Random number (0–' + max + '):'),
+      `  ${C.gold(n.toString())}  ${C.dim('(' + ((n/max*100).toFixed(1)) + '% of max)')}`,
+    ];
+  },
+
+  glitch: () => {
+    const out = document.getElementById('terminal-output');
+    let count = 0;
+    const glitchChars = '!@#$%^&*<>[]{}|\\ノヅガジパ█▓▒░';
+    const rnd = () => glitchChars[Math.floor(Math.random()*glitchChars.length)];
+    const iv = setInterval(() => {
+      out.style.filter = count%2===0 ? `hue-rotate(${Math.random()*60}deg) saturate(2)` : '';
+      out.style.transform = count%2===0 ? `translateX(${(Math.random()-0.5)*4}px)` : '';
+      count++;
+      if (count > 10) {
+        clearInterval(iv);
+        out.style.filter = '';
+        out.style.transform = '';
+      }
+    }, 80);
+    const rndStr = () => Array.from({length:30},rnd).join('');
+    return [
+      `<span style="color:#ff914e;font-family:monospace;">${rndStr()}</span>`,
+      `<span style="color:#775a00;font-family:monospace;">${rndStr()}</span>`,
+      `<span style="color:#9b4500;font-family:monospace;">${rndStr()}</span>`,
+      C.ok('[GLITCH RESOLVED]') + C.dim(' — all systems nominal ✓'),
+    ];
+  },
+
+  duck: () => [
+    '',
+    C.hi('        __'),
+    C.hi('  _\\<, / /'),
+    C.hi('(*)/ (*) \\\\'),
+    C.gold('   \\\\~~~~//'),
+    C.gold('    \\\\__//'),
+    '',
+    C.cmd('🦆 Quack!') + C.dim(' — The duck approves of your command.'),
+  ],
+
+  coffee: () => [
+    '',
+    C.gold('    ( ('),
+    C.gold('     ) )'),
+    C.gold('  ._______.'),
+    C.gold('  |       |]'),
+    C.gold('  \\       /'),
+    C.gold('   `-----\''),
+    '',
+    C.hi('☕ Brewing a perfect cup of virtual coffee…'),
+    C.dim('100% arabica bits, free-range electrons, no memory leaks.'),
+  ],
+
+  dance: () => {
+    const d = dances;
+    const lines = [C.hi('🎵 Terminal dance mode activated! 🎵'), ''];
+    // schedule animated output
+    let delay = 100;
+    d.forEach(frame => {
+      setTimeout(() => termLine(`  ${C.gold(frame)} ${C.dim('♩ ♪ ♫ ♬')}`), delay);
+      delay += 250;
+    });
+    setTimeout(() => { termLine(C.dim('(catches breath) That\'s a wrap! 🌟')); termLine(''); }, delay + 100);
+    return [];
+  },
+
+  meme: () => {
+    const m = memes[Math.floor(Math.random()*memes.length)];
+    return ['', ...m.split('\n').map(l => C.hi(l)), ''];
+  },
+
+  cowsay: (args) => {
+    const txt = args || 'Moo!';
+    const len = txt.length;
+    const top = ' ' + '_'.repeat(len + 2);
+    const bottom = ' ' + '-'.repeat(len + 2);
+    return [
+      C.hi(top),
+      C.hi(`< ${esc(txt)} >`),
+      C.hi(bottom),
+      '        \\   ^__^',
+      '         \\  (oo)\\_______',
+      '            (__)\\       )\\/\\',
+      '                ||----w |',
+      '                ||     ||',
+    ];
+  },
+
+  cmatrix: () => {
+    startCMatrix();
+    return [C.ok('[CMATRIX STARTED]') + C.dim(' — Press ESC or type "stop" to exit.')];
+  },
+};
+
+let cmatrixInterval = null;
+function startCMatrix() {
+  if(cmatrixInterval) return;
+  const out = document.getElementById('terminal-output');
+  const canvas = document.createElement('canvas');
+  canvas.id = 'cmatrix-canvas';
+  canvas.style.position = 'absolute';
+  canvas.style.top = '0';
+  canvas.style.left = '0';
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.pointerEvents = 'none';
+  canvas.style.opacity = '0.8';
+  out.parentElement.style.position = 'relative';
+  out.parentElement.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let w = canvas.width = canvas.offsetWidth;
+  let h = canvas.height = canvas.offsetHeight;
+
+  const charSize = 14;
+  const columns = Math.floor(w / charSize);
+  const drops = Array(columns).fill(1);
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789$+-*/=%&@#';
+  const colors = ['#FFCB47', '#FF914E', '#9B4500', '#775A00'];
+
+  function draw() {
+    ctx.fillStyle = 'rgba(255, 248, 231, 0.1)'; // Matches terminal cream background
+    ctx.fillRect(0, 0, w, h);
+
+    drops.forEach((y, i) => {
+      const text = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+      ctx.font = charSize + 'px monospace';
+      ctx.fillText(text, i * charSize, y * charSize);
+
+      if (y * charSize > h && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    });
+  }
+
+  cmatrixInterval = setInterval(draw, 50);
+  window.addEventListener('resize', () => {
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  });
+}
+
+function stopCMatrix() {
+  if(!cmatrixInterval) return;
+  clearInterval(cmatrixInterval);
+  cmatrixInterval = null;
+  const canvas = document.getElementById('cmatrix-canvas');
+  if(canvas) canvas.remove();
+  termLine(C.ok('[CMATRIX STOPPED]'));
+}
+
+// ── Helpers ─────────────────────────────────────────────
+function renderBar(pct) {
+  const filled = Math.round(pct/5);
+  const bar = '█'.repeat(filled) + '░'.repeat(20-filled);
+  const color = pct > 80 ? '#d93025' : pct > 50 ? '#ff914e' : '#28a745';
+  return `<span style="color:${color};font-family:monospace;">[${bar}]</span>`;
+}
+
+function updatePrompt() {
+  const spans = document.querySelectorAll('.nova-prompt');
+  spans.forEach(s => s.textContent = `nova@os ${cwdDisplay()} $`);
+}
+
+const BOOT = [
+  {t:`<span style="color:#4e4634;">Initializing NovaOS kernel…</span>`, d:0},
+  {t:`${C.ok('[OK]')} <span style="color:#4e4634;">Loading soft_minimalism.module</span>`, d:120},
+  {t:`${C.ok('[OK]')} <span style="color:#4e4634;">Initializing tactile_feedback.sys</span>`, d:240},
+  {t:`${C.ok('[OK]')} <span style="color:#4e4634;">Setting ambient_shadows to Level 3</span>`, d:360},
+  {t:`${C.ok('[OK]')} <span style="color:#4e4634;">Mounting /apps filesystem</span>`, d:480},
+  {t:`${C.ok('[OK]')} <span style="color:#4e4634;">Environment loaded — 25 commands available</span>`, d:600},
+  {t:'', d:700},
+  {t:`${C.cmd('Welcome to NovaOS ✨')}  Type ${C.gold('help')} to see all commands.`, d:800},
+  {t:'', d:860},
+];
+
+function initTerminal(){
+  if(termBooted) return;
+  termBooted=true;
+  const out=document.getElementById('terminal-output');
+  out.innerHTML='';
+  BOOT.forEach(({t,d})=>{ setTimeout(()=>{ termLine(t); }, d); });
+  setTimeout(()=>{ document.getElementById('terminal-input').focus(); }, 900);
+}
+
+function termLine(html, isCmd=false){
+  const out=document.getElementById('terminal-output');
+  const d=document.createElement('div');
+  d.style.marginBottom='2px';
+  d.style.whiteSpace='pre';
+  d.style.fontFamily="'Courier New', monospace";
+  if(isCmd){
+    const prompt = `<span class="nova-prompt" style="color:#9b4500;font-weight:bold;">nova@os ${cwdDisplay()} $</span>`;
+    d.innerHTML=prompt+' <span style="color:#1b1c17;">'+esc(html)+'</span>';
+  } else {
+    d.innerHTML=html||'&nbsp;';
+  }
+  out.appendChild(d);
+  out.scrollTop=out.scrollHeight;
+}
+
+function clearTerm(){ document.getElementById('terminal-output').innerHTML=''; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function terminalKeydown(e){
+  const inp = document.getElementById('terminal-input');
+
+  // History navigation
+  if(e.key==='ArrowUp'){
+    if(cmdHistory.length){
+      histIdx = Math.max(0, histIdx === -1 ? cmdHistory.length-1 : histIdx-1);
+      inp.value = cmdHistory[histIdx];
+    }
+    e.preventDefault(); return;
+  }
+  if(e.key==='ArrowDown'){
+    if(histIdx !== -1){
+      histIdx++;
+      inp.value = histIdx >= cmdHistory.length ? (histIdx=-1,'') : cmdHistory[histIdx];
+    }
+    e.preventDefault(); return;
+  }
+  if(e.key!=='Enter') return;
+
+  const raw = inp.value.trim();
+  inp.value = '';
+  histIdx = -1;
+  if(!raw) return;
+
+  termLine(raw, true);
+
+  // Save to history
+  if(raw && cmdHistory[cmdHistory.length-1] !== raw) cmdHistory.push(raw);
+
+  // Parse
+  const parts = raw.trim().split(/\s+/);
+  const cmd = parts[0].toLowerCase();
+  const args = parts.slice(1).join(' ');
+
+  if(cmd === 'stop' && cmatrixInterval) {
+    stopCMatrix();
+    return;
+  }
+
+  if(cmd === 'echo'){
+    termLine(`<span style="color:#4e4634;">${esc(args)}</span>`);
+  } else if(CMDS[cmd]){
+    const result = CMDS[cmd](args);
+    if(result && result.length) result.forEach(l => termLine(l));
+  } else {
+    termLine(C.err('bash: ' + esc(cmd) + ': command not found'));
+    termLine(C.dim('Type ') + C.gold('help') + C.dim(' to see all available commands.'));
+  }
+  termLine('');
+}
+
+window.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape' && cmatrixInterval) {
+    stopCMatrix();
+  }
+});
+</script>
+
+
+
+<script>
+// ═══════════════════════════════════════════════════════
+// NOTES APP
+// ═══════════════════════════════════════════════════════
+let notes = [];
+let currentNoteId = null;
+let saveTimer = null;
+let notesInited = false;
+
+function initNotes(){
+  if(notesInited) return;
+  notesInited = true;
+  const saved = localStorage.getItem('novaos-notes');
+  if(saved){ try{ notes = JSON.parse(saved); }catch(e){ notes=[]; } }
+  if(notes.length === 0) newNote();
+  else { currentNoteId = notes[0].id; loadNote(currentNoteId); }
+  renderNotesList();
+}
+
+function renderNotesList(){
+  const list = document.getElementById('notes-list');
+  const q = (document.getElementById('notes-search').value||'').toLowerCase();
+  const filtered = notes.filter(n => !q || n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+  list.innerHTML = '';
+  filtered.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'note-item' + (n.id === currentNoteId ? ' active' : '');
+    const preview = n.body.replace(/<[^>]*>/g,'').substring(0,60);
+    el.innerHTML = '<div class="font-bold text-xs truncate" style="color:#1b1c17;">'+(n.title||'Untitled')+'</div>'
+      +'<div class="text-[10px] mt-0.5 truncate" style="color:#807662;">'+(preview||'Empty note')+'</div>';
+    el.onclick = () => { currentNoteId = n.id; loadNote(n.id); renderNotesList(); };
+    list.appendChild(el);
+  });
+  document.getElementById('notes-delete-btn').style.display = currentNoteId ? '' : 'none';
+}
+
+function loadNote(id){
+  const n = notes.find(x=>x.id===id);
+  if(!n) return;
+  document.getElementById('note-title').value = n.title;
+  document.getElementById('note-body').innerHTML = n.body;
+  document.getElementById('notes-delete-btn').style.display = '';
+}
+
+function newNote(){
+  const n = { id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), title:'', body:'', ts:Date.now() };
+  notes.unshift(n);
+  currentNoteId = n.id;
+  saveNotes();
+  renderNotesList();
+  document.getElementById('note-title').value = '';
+  document.getElementById('note-body').innerHTML = '';
+  document.getElementById('note-title').focus();
+}
+
+function deleteCurrentNote(){
+  if(!currentNoteId) return;
+  notes = notes.filter(n=>n.id!==currentNoteId);
+  currentNoteId = notes.length ? notes[0].id : null;
+  saveNotes();
+  if(currentNoteId) loadNote(currentNoteId);
+  else { document.getElementById('note-title').value=''; document.getElementById('note-body').innerHTML=''; }
+  renderNotesList();
+}
+
+function scheduleNoteSave(){
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    if(!currentNoteId) return;
+    const n = notes.find(x=>x.id===currentNoteId);
+    if(!n) return;
+    n.title = document.getElementById('note-title').value;
+    n.body = document.getElementById('note-body').innerHTML;
+    n.ts = Date.now();
+    saveNotes();
+    renderNotesList();
+  }, 400);
+}
+
+function saveNotes(){ localStorage.setItem('novaos-notes', JSON.stringify(notes)); }
+function execFmt(cmd){ document.execCommand(cmd, false, null); }
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// MUSIC PLAYER
+// ═══════════════════════════════════════════════════════
+const playlist = [];
+let currentTrackIdx = -1;
+let isPlaying = false;
+const audio = document.getElementById('music-audio');
+
+function loadMusicFiles(files){
+  if(!files||!files.length) return;
+  Array.from(files).forEach(f=>{
+    if(!f.type.startsWith('audio/')) return;
+    const url = URL.createObjectURL(f);
+    const name = f.name.replace(/\.[^.]+$/,'');
+    playlist.push({ name, url, file:f });
+  });
+  renderPlaylist();
+  if(currentTrackIdx < 0){ currentTrackIdx=0; loadTrack(0); }
+  document.getElementById('music-dropzone').style.display='none';
+  document.getElementById('playlist-container').style.display='flex';
+}
+
+// Drag and drop handlers
+function handleDragOver(e){ e.preventDefault(); e.stopPropagation(); document.getElementById('drop-area').classList.add('drag-over'); }
+function handleDragLeave(e){ e.preventDefault(); e.stopPropagation(); document.getElementById('drop-area').classList.remove('drag-over'); }
+function handleDrop(e){
+  e.preventDefault(); e.stopPropagation();
+  document.getElementById('drop-area').classList.remove('drag-over');
+  const files = e.dataTransfer.files;
+  if(files.length) loadMusicFiles(files);
+}
+
+function renderPlaylist(){
+  const c = document.getElementById('playlist-container');
+  c.innerHTML = '';
+  playlist.forEach((t,i)=>{
+    const el = document.createElement('div');
+    el.className = 'playlist-item' + (i===currentTrackIdx?' active':'');
+    el.innerHTML = '<div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,rgba(255,203,71,0.2),rgba(255,145,78,0.15));">'
+      +'<span class="material-symbols-outlined" style="font-size:18px;color:#ff914e;">music_note</span></div>'
+      +'<div class="flex-1 min-w-0"><div class="text-xs font-bold truncate" style="color:#1b1c17;">'+t.name+'</div>'
+      +'<div class="text-[10px] mt-0.5" style="color:#807662;">Audio file</div></div>'
+      +(i===currentTrackIdx && isPlaying ? '<span class="material-symbols-outlined text-sm" style="color:#ff914e;font-variation-settings:\'FILL\' 1;">equalizer</span>' : '');
+    el.onclick = ()=>{ currentTrackIdx=i; loadTrack(i); togglePlay(); };
+    c.appendChild(el);
+  });
+  document.getElementById('playlist-count').textContent = playlist.length + (playlist.length===1?' track':' tracks');
+}
+
+function loadTrack(idx){
+  if(idx<0||idx>=playlist.length) return;
+  const t = playlist[idx];
+  audio.src = t.url;
+  document.getElementById('music-track-name').textContent = t.name;
+  document.getElementById('music-artist').textContent = 'Track '+(idx+1)+' of '+playlist.length;
+  currentTrackIdx = idx;
+  renderPlaylist();
+}
+
+function togglePlay(){
+  if(playlist.length===0) return;
+  if(isPlaying){ audio.pause(); } else { audio.play(); }
+}
+
+audio.addEventListener('play', ()=>{
+  isPlaying=true;
+  document.getElementById('music-play-icon').textContent='pause';
+  const v = document.getElementById('music-vinyl-disc');
+  if(v) v.classList.add('spinning');
+  renderPlaylist();
+});
+audio.addEventListener('pause', ()=>{
+  isPlaying=false;
+  document.getElementById('music-play-icon').textContent='play_arrow';
+  const v = document.getElementById('music-vinyl-disc');
+  if(v) v.classList.remove('spinning');
+  renderPlaylist();
+});
+audio.addEventListener('ended', ()=>{ musicNext(); });
+
+audio.addEventListener('timeupdate', ()=>{
+  if(!audio.duration) return;
+  const p = (audio.currentTime/audio.duration)*100;
+  document.getElementById('music-progress').value = p;
+  document.getElementById('music-current').textContent = fmtTime(audio.currentTime);
+  document.getElementById('music-duration').textContent = fmtTime(audio.duration);
+});
+
+function seekMusic(val){
+  if(!audio.duration) return;
+  audio.currentTime = (val/100)*audio.duration;
+}
+
+function musicPrev(){
+  if(playlist.length===0) return;
+  currentTrackIdx = (currentTrackIdx-1+playlist.length)%playlist.length;
+  loadTrack(currentTrackIdx);
+  audio.play();
+}
+
+function musicNext(){
+  if(playlist.length===0) return;
+  currentTrackIdx = (currentTrackIdx+1)%playlist.length;
+  loadTrack(currentTrackIdx);
+  audio.play();
+}
+
+function fmtTime(s){
+  const m=Math.floor(s/60), sec=Math.floor(s%60);
+  return m+':'+String(sec).padStart(2,'0');
+}
+</script>
+</body>
+</html>
