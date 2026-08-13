@@ -186,13 +186,6 @@ And you can simply spend a few minutes exploring a completely unnecessary operat
 
 ---
 
-## 📌 Repository
-
-**GitHub:**
-https://github.com/yuval0408/Nova-O.S
-
----
-
 ## ⭐ Support
 
 If you find Random O.S fun, interesting, or wonderfully pointless:
